@@ -5,6 +5,8 @@ import org.lwjgl.glfw.*;
 import org.lwjgl.opengl.*;
 //import org.lwjgl.openal.*;
 import org.lwjgl.system.*;
+import rp.game.events.EventManager;
+import rp.game.events.KeyEvent;
 
 import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL11.*;
@@ -63,15 +65,27 @@ public final class Window {
         glfwSwapBuffers(this.windowId);
     }
 
-    public boolean shouldClose() {
-        return glfwWindowShouldClose(this.windowId);
-    }
-
     public void stop() {
         Callbacks.glfwFreeCallbacks(this.windowId);
         glfwDestroyWindow(this.windowId);
         glfwTerminate();
         glfwSetErrorCallback(null).free();
+    }
+
+    public boolean shouldClose() {
+        return glfwWindowShouldClose(this.windowId);
+    }
+
+    public void close() {
+        glfwSetWindowShouldClose(this.windowId, true);
+    }
+
+    public void setKeyCallback(final EventManager.Callback callback) {
+        glfwSetKeyCallback(
+            this.windowId,
+            (windowId, key, scancode, action, mods) ->
+                callback.accept(new KeyEvent(key, scancode, action, mods))
+        );
     }
 
     public static Window get() {
@@ -81,9 +95,9 @@ public final class Window {
         return instance;
     }
 
-    public long getId() {
-        return this.windowId;
-    }
+//    public long getId() {
+//        return this.windowId;
+//    }
 
     public record Config(
 

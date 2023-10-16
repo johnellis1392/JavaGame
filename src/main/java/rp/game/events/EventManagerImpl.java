@@ -28,17 +28,14 @@ public class EventManagerImpl implements EventManager {
 
     @Override
     public void start() {
-        glfwSetKeyCallback(this.window.getId(), (windowId, key, scancode, action, mods) -> {
-            if (key == GLFW_KEY_ESCAPE && action == GLFW_RELEASE ||
-                    key == GLFW_KEY_W && (mods & GLFW_MOD_SUPER) > 0) {
-                glfwSetWindowShouldClose(windowId, true);
-            }
-        });
+        this.register(new KeyEvent(GLFW_KEY_ESCAPE, 0, GLFW_RELEASE, 0), e -> this.window.close());
+        this.register(GLFW_KEY_W, GLFW_MOD_SUPER, e -> this.window.close());
+        this.window.setKeyCallback(this::dispatch);
     }
 
     @Override
     public void stop() {
-        // NO-OP
+        this.eventRegistry.clear();
     }
 
     @Override
