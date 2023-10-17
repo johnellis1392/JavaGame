@@ -7,6 +7,8 @@ import org.lwjgl.opengl.*;
 import org.lwjgl.system.*;
 import rp.game.events.EventManager;
 import rp.game.events.KeyEvent;
+import rp.game.events.MouseButtonEvent;
+import rp.game.events.MouseMotionEvent;
 
 import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL11.*;
@@ -61,7 +63,7 @@ public final class Window {
     }
 
     public void render() {
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+//        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glfwSwapBuffers(this.windowId);
     }
 
@@ -76,16 +78,34 @@ public final class Window {
         return glfwWindowShouldClose(this.windowId);
     }
 
+    public void pollEvents() {
+        glfwPollEvents();
+    }
+
     public void close() {
         glfwSetWindowShouldClose(this.windowId, true);
     }
 
-    public void setKeyCallback(final EventManager.Callback callback) {
+    public void setKeyCallback(final EventManager.Callback<KeyEvent> callback) {
         glfwSetKeyCallback(
             this.windowId,
             (windowId, key, scancode, action, mods) ->
                 callback.accept(new KeyEvent(key, scancode, action, mods))
         );
+    }
+
+    public void setMouseButtonCallback(final EventManager.Callback<MouseButtonEvent> callback) {
+        glfwSetMouseButtonCallback(this.windowId, (windowId, button, action, mods) ->
+            callback.accept(new MouseButtonEvent(button, action, mods)));
+    }
+
+    public void setMouseMotionCallback(final EventManager.Callback<MouseMotionEvent> callback) {
+        glfwSetCursorPosCallback(this.windowId, (windowId, x, y) ->
+            callback.accept(new MouseMotionEvent(x, y)));
+    }
+
+    public void getDimensions(int[] width, int[] height) {
+        glfwGetWindowSize(this.windowId, width, height);
     }
 
     public static Window get() {
@@ -94,10 +114,6 @@ public final class Window {
         }
         return instance;
     }
-
-//    public long getId() {
-//        return this.windowId;
-//    }
 
     public record Config(
 
