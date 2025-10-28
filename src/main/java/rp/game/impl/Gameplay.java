@@ -1,9 +1,6 @@
 package rp.game.impl;
 
-import org.joml.Vector3f;
 import rp.game.Context;
-import rp.game.GLUtils;
-import rp.game.events.MouseMotionEvent;
 import rp.game.impl.scenes.FirstScene;
 
 public class Gameplay {

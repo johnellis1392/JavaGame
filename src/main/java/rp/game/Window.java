@@ -9,6 +9,7 @@ import rp.game.events.EventManager;
 import rp.game.events.KeyEvent;
 import rp.game.events.MouseButtonEvent;
 import rp.game.events.MouseMotionEvent;
+import rp.game.utils.Constants;
 
 import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL11.*;
@@ -59,7 +60,12 @@ public final class Window {
         glfwMakeContextCurrent(this.windowId);
         glfwSwapInterval(1);
         glfwShowWindow(this.windowId);
+
+        // Init OpenGL
         GL.createCapabilities();
+        if (Constants.DEBUG) {
+            System.out.printf("OpenGL Version: %s\n", glGetString(GL_VERSION));
+        }
     }
 
     public void render() {

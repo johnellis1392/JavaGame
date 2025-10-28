@@ -1,30 +1,34 @@
 package rp.game;
 
-import org.joml.Vector3f;
-import org.lwjgl.*;
-import org.lwjgl.glfw.*;
-import org.lwjgl.opengl.*;
 //import org.lwjgl.openal.*;
-import org.lwjgl.system.*;
+import rp.game.assets.Mesh;
+import rp.game.assets.loaders.MaterialLoader;
+import rp.game.assets.loaders.MeshLoader;
+import rp.game.assets.loaders.ObjLoader;
 import rp.game.events.EventManager;
 import rp.game.events.EventManagerImpl;
 import rp.game.impl.Gameplay;
 import rp.game.objects.MeshGameObject;
 import rp.game.scenes.SceneManager;
 import rp.game.scenes.SceneManagerImpl;
+import rp.game.utils.DefaultLogger;
 
-import static org.lwjgl.glfw.GLFW.*;
+import java.net.URISyntaxException;
+
+import static org.lwjgl.assimp.Assimp.*;
 import static org.lwjgl.opengl.GL11.*;
-import static org.lwjgl.system.MemoryUtil.NULL;
 
 public class Main {
 
-    private static final int FRAME_RATE = 4;
+    private static final int FRAME_RATE = 20;
     private static final int FRAME_RATE_DELTA = 1000 / FRAME_RATE;
 
     private Window window;
     private EventManager eventManager;
     private SceneManager sceneManager;
+    private MeshLoader meshLoader;
+    private ObjLoader objLoader;
+    private MaterialLoader materialLoader;
     private Gameplay gameplay;
     private Context ctx;
 
@@ -37,8 +41,12 @@ public class Main {
 
     private Context createContext() {
         return GameContext.builder()
+            .logger(new DefaultLogger())
             .eventManager(this.eventManager)
             .sceneManager(this.sceneManager)
+            .meshLoader(this.meshLoader)
+            .objLoader(this.objLoader)
+            .materialLoader(this.materialLoader)
             .window(this.window)
             .build();
     }
@@ -46,6 +54,9 @@ public class Main {
     private void setup() {
         this.window = Window.get();
         this.eventManager = new EventManagerImpl(this.window);
+        this.meshLoader = new MeshLoader();
+        this.objLoader = new ObjLoader();
+        this.materialLoader = new MaterialLoader();
         this.sceneManager = new SceneManagerImpl();
 
         this.ctx = createContext();
@@ -55,6 +66,7 @@ public class Main {
     private void start() {
         this.window.start();
         this.eventManager.start();
+
         this.sceneManager.start(this.ctx);
         this.gameplay.onStart();
     }
@@ -116,6 +128,14 @@ public class Main {
     }
 
     public static void main(String[] args) {
-        new Main().run();
+//        new Main().run();
+//            var path = Main.class.getClassLoader().getResource("assets/Cube.blend").toURI().toString();
+        var path = Main.class.getClassLoader().getResource("assets/Cube.blend").getFile();
+        var aiScene = aiImportFile(path, aiProcess_JoinIdenticalVertices | aiProcess_Triangulate | aiProcess_FixInfacingNormals);
+        System.out.println("aiScene: " + aiScene);
+
+        path = Main.class.getClassLoader().getResource("assets/animations/Cube.fbx").getFile();
+        var aiScene2 = aiImportFile(path, aiProcess_JoinIdenticalVertices | aiProcess_Triangulate | aiProcess_FixInfacingNormals);
+        System.out.println("aiScene2: " + aiScene2);
     }
 }

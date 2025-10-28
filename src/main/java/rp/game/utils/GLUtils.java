@@ -1,6 +1,7 @@
-package rp.game;
+package rp.game.utils;
 
 import org.joml.Vector3f;
+import rp.game.Context;
 
 import static org.lwjgl.opengl.GL11.*;
 
